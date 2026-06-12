@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Status — Jun 12, 2026</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --border: #e0e0e5;
+    --text: #1a1a2e;
+    --sub: #6b7280;
+    --radius: 12px;
+    --done: #16a34a;
+    --done-bg: #dcfce7;
+    --done-border: #86efac;
+    --active: #2563eb;
+    --active-bg: #dbeafe;
+    --active-border: #93c5fd;
+    --partial: #d97706;
+    --partial-bg: #fef3c7;
+    --partial-border: #fcd34d;
+    --upcoming: #6b7280;
+    --upcoming-bg: #f3f4f6;
+    --upcoming-border: #d1d5db;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f15;
+      --card: #1a1a26;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --sub: #9ca3af;
+      --done: #86efac;
+      --done-bg: #052e16;
+      --done-border: #16a34a;
+      --active: #93c5fd;
+      --active-bg: #1e3a5f;
+      --active-border: #2563eb;
+      --partial: #fcd34d;
+      --partial-bg: #451a03;
+      --partial-border: #d97706;
+      --upcoming: #9ca3af;
+      --upcoming-bg: #1f2028;
+      --upcoming-border: #374151;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 28px; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { color: var(--sub); font-size: 13px; margin-top: 4px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin-bottom: 14px;
+  }
+  /* Deadline bar */
+  .deadline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .deadline-label { font-size: 13px; font-weight: 700; min-width: 140px; }
+  .deadline-sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .bar-wrap { flex: 1; }
+  .bar-track {
+    background: var(--border);
+    border-radius: 99px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    transition: width 0.8s ease;
+  }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--sub); margin-top: 4px; }
+  .deadline-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+    background: #fef3c7;
+    color: #d97706;
+  }
+  @media (prefers-color-scheme: dark) {
+    .deadline-badge { background: #451a03; color: #fcd34d; }
+  }
+  /* Project blocks */
+  .project-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .project-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .project-title { font-size: 16px; font-weight: 700; }
+  .project-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .badge-p1 { background: #fce7f3; color: #be185d; }
+  .badge-p2 { background: #ede9fe; color: #6d28d9; }
+  @media (prefers-color-scheme: dark) {
+    .badge-p1 { background: #4a1128; color: #f9a8d4; }
+    .badge-p2 { background: #2e1065; color: #c4b5fd; }
+  }
+  .project-meta { font-size: 12px; color: var(--sub); margin-left: auto; }
+  /* Phase flow */
+  .phase-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .phase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .phase-box {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid transparent;
+    min-width: 90px;
+    position: relative;
+    line-height: 1.3;
+  }
+  .phase-num {
+    font-size: 9px;
+    opacity: 0.7;
+    margin-bottom: 2px;
+    display: block;
+  }
+  .phase.done .phase-box {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+    color: var(--done);
+  }
+  .phase.active .phase-box {
+    background: var(--active-bg);
+    border-color: var(--active-border);
+    color: var(--active);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .phase.partial .phase-box {
+    background: var(--partial-bg);
+    border-color: var(--partial-border);
+    color: var(--partial);
+  }
+  .phase.upcoming .phase-box {
+    background: var(--upcoming-bg);
+    border-color: var(--upcoming-border);
+    color: var(--upcoming);
+    opacity: 0.7;
+  }
+  .phase-icon { font-size: 14px; margin-bottom: 3px; display: block; }
+  .arrow {
+    font-size: 16px;
+    color: var(--border);
+    padding: 0 6px;
+    flex-shrink: 0;
+    position: relative;
+    top: -4px;
+  }
+  .phase-label-sub { font-size: 9px; color: var(--sub); margin-top: 4px; text-align: center; max-width: 90px; }
+  /* Focus & notes */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .focus-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .focus-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .checklist { list-style: none; }
+  .checklist li {
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.4;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+  .check-dot.done { background: var(--done-bg); color: var(--done); }
+  .check-dot.todo { background: var(--upcoming-bg); border: 1.5px solid var(--upcoming-border); }
+  .check-dot.warn { background: var(--partial-bg); color: var(--partial); }
+  /* Other projects table */
+  .other-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .other-table table { width: 100%; border-collapse: collapse; }
+  .other-table th {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sub);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .other-table td {
+    font-size: 13px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .other-table tr:last-child td { border-bottom: none; }
+  .status-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 20px;
+  }
+  .status-pill.active { background: var(--active-bg); color: var(--active); }
+  .status-pill.partial { background: var(--partial-bg); color: var(--partial); }
+  .status-pill.hold { background: var(--upcoming-bg); color: var(--upcoming); }
+  .sep { margin-bottom: 28px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📋 Weekly Status Report</h1>
+  <p>Week of June 9–12, 2026 &nbsp;·&nbsp; Target: September 2026 &nbsp;·&nbsp; Financial Freedom Deadline</p>
+</header>
+
+<!-- Deadline Pulse -->
+<div class="section-title">Deadline Pulse</div>
+<div class="deadline-card">
+  <div>
+    <div class="deadline-label">🎯 Sep 2026 Deadline</div>
+    <div class="deadline-sub">~15 weeks remaining</div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-track">
+      <div class="bar-fill" style="width: 25%"></div>
+    </div>
+    <div class="bar-labels"><span>Jan 2026</span><span>Now (Jun)</span><span>Sep 2026</span></div>
+  </div>
+  <div class="deadline-badge">⏱ 15 weeks left</div>
+</div>
+
+<!-- LOADOUT -->
+<div class="section-title">Priority 1 — LOADOUT (Fitness App)</div>
+<div class="project-block">
+  <div class="project-header">
+    <span class="project-title">LOADOUT</span>
+    <span class="project-badge badge-p1">Priority 1</span>
+    <span class="project-meta">React Native · Expo · Supabase</span>
+  </div>
+  <div class="phase-flow">
+    <div class="phase done">
+      <span class="phase-icon">✅</span>
+      <div class="phase-box"><span class="phase-num">Phase 1</span>Research &amp; Spec</div>
+      <div class="phase-label-sub">Requirements locked</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase done">
+      <span class="phase-icon">✅</span>
+      <div class="phase-box"><span class="phase-num">Phase 2</span>Design</div>
+      <div class="phase-label-sub">Figma complete</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase done">
+      <span class="phase-icon">✅</span>
+      <div class="phase-box"><span class="phase-num">Phase 3</span>MVP &amp; Handoff</div>
+      <div class="phase-label-sub">Core screens shipped</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase active">
+      <span class="phase-icon">🔵</span>
+      <div class="phase-box"><span class="phase-num">Phase 4</span>Build</div>
+      <div class="phase-label-sub">⬅ You are here</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase upcoming">
+      <span class="phase-icon">⬜</span>
+      <div class="phase-box"><span class="phase-num">Phase 5</span>Test &amp; Polish</div>
+      <div class="phase-label-sub">QA + feedback</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase upcoming">
+      <span class="phase-icon">🚀</span>
+      <div class="phase-box"><span class="phase-num">Phase 6</span>Launch</div>
+      <div class="phase-label-sub">App Store / Play</div>
+    </div>
+  </div>
+</div>
+
+<!-- Personal Dashboard -->
+<div class="section-title">Priority 2 — Personal Dashboard</div>
+<div class="project-block">
+  <div class="project-header">
+    <span class="project-title">Personal Dashboard</span>
+    <span class="project-badge badge-p2">Priority 2</span>
+    <span class="project-meta">Next.js · Vercel</span>
+  </div>
+  <div class="phase-flow">
+    <div class="phase done">
+      <span class="phase-icon">✅</span>
+      <div class="phase-box"><span class="phase-num">Phase 1</span>Planning</div>
+      <div class="phase-label-sub">Scope defined</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase partial">
+      <span class="phase-icon">🟡</span>
+      <div class="phase-box"><span class="phase-num">Phase 2</span>Scaffold</div>
+      <div class="phase-label-sub">In progress</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase upcoming">
+      <span class="phase-icon">⬜</span>
+      <div class="phase-box"><span class="phase-num">Phase 3</span>Build</div>
+      <div class="phase-label-sub">Not started</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase upcoming">
+      <span class="phase-icon">⬜</span>
+      <div class="phase-box"><span class="phase-num">Phase 4</span>Data &amp; APIs</div>
+      <div class="phase-label-sub">Not started</div>
+    </div>
+    <span class="arrow">›</span>
+    <div class="phase upcoming">
+      <span class="phase-icon">🚀</span>
+      <div class="phase-box"><span class="phase-num">Phase 5</span>Deploy</div>
+      <div class="phase-label-sub">Vercel</div>
+    </div>
+  </div>
+</div>
+
+<!-- Focus + Notes -->
+<div class="two-col sep">
+  <div class="focus-card">
+    <h3>🎯 This Week's Focus</h3>
+    <ul class="checklist">
+      <li>
+        <span class="check-dot done">✓</span>
+        Set up Notion automations (weekly status + daily brief)
+      </li>
+      <li>
+        <span class="check-dot done">✓</span>
+        Daily market brief with candlestick charts
+      </li>
+      <li>
+        <span class="check-dot todo"></span>
+        Continue LOADOUT Phase 4 feature build
+      </li>
+      <li>
+        <span class="check-dot todo"></span>
+        Personal Dashboard scaffold — finish Next.js setup
+      </li>
+      <li>
+        <span class="check-dot warn">!</span>
+        Review Phase 4 scope vs Sep deadline — may need to cut features
+      </li>
+    </ul>
+  </div>
+  <div class="focus-card">
+    <h3>⚠️ Risks &amp; Blockers</h3>
+    <ul class="checklist">
+      <li>
+        <span class="check-dot warn">!</span>
+        LOADOUT Phase 4 breadth — Phase 5 testing needs buffer time before Sep launch
+      </li>
+      <li>
+        <span class="check-dot warn">!</span>
+        Dashboard is secondary but must deploy before Sep for financial tracking use
+      </li>
+      <li>
+        <span class="check-dot todo"></span>
+        No monetisation plan locked yet — consider Stripe integration early in Phase 5
+      </li>
+      <li>
+        <span class="check-dot todo"></span>
+        App Store review time (~1–2 weeks) must be factored into Sep timeline
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- Other Projects -->
+<div class="section-title">Other Projects</div>
+<div class="other-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th>Stack</th>
+        <th>Status</th>
+        <th>Next Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>LOADOUT</strong></td>
+        <td>React Native · Expo · Supabase</td>
+        <td><span class="status-pill active">Phase 4 Active</span></td>
+        <td>Continue feature build — auth, workout logging</td>
+      </tr>
+      <tr>
+        <td><strong>Personal Dashboard</strong></td>
+        <td>Next.js · Vercel</td>
+        <td><span class="status-pill partial">Scaffolded</span></td>
+        <td>Complete Next.js project setup, add first page</td>
+      </tr>
+      <tr>
+        <td><strong>Notion Automations</strong></td>
+        <td>Claude Cowork · Scheduled Tasks</td>
+        <td><span class="status-pill active">Live</span></td>
+        <td>Monitor scheduled runs — daily brief + weekly status</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>
